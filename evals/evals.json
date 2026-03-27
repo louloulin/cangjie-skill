@@ -1,0 +1,360 @@
+{
+  "skill_name": "cangjie",
+  "evals": [
+    {
+      "id": 1,
+      "slug": "eval-1-cjpm-greeting",
+      "prompt": "帮我用仓颉写一个 cjpm 小项目，读取命令行参数里的名字，然后打印“你好，名字”。请给我目录结构、main.cj 和运行命令，代码注释用中文。",
+      "expected_output": "应该输出一个最小 cjpm 项目结构，包含 cjpm.toml 和 src/main.cj，main 使用合法入口签名，并给出 cjpm run 或等价命令。",
+      "files": [],
+      "expectations": [
+        "输出包含 cjpm 项目目录结构",
+        "输出包含合法的 main 入口签名",
+        "代码注释使用中文",
+        "输出包含运行命令"
+      ],
+      "checks": [
+        {
+          "text": "输出包含 cjpm 项目目录结构",
+          "type": "contains_all",
+          "tokens": ["cjpm.toml", "main.cj"],
+          "any_of": ["目录结构", "```text"],
+          "evidence": "检测到 `cjpm.toml`、`main.cj` 以及目录结构展示。"
+        },
+        {
+          "text": "输出包含合法的 main 入口签名",
+          "type": "regex",
+          "pattern": "main\\s*\\(\\s*args\\s*:\\s*Array<String>\\s*\\)\\s*:\\s*(Unit|Int\\d+)",
+          "evidence": "检测到 `main(args: Array<String>)` 且返回类型是 `Unit` 或整数类型。"
+        },
+        {
+          "text": "代码注释使用中文",
+          "type": "chinese_comment",
+          "evidence": "在代码块中检测中文 `//` 注释。"
+        },
+        {
+          "text": "输出包含运行命令",
+          "type": "any_contains",
+          "tokens": ["cjpm run", "./target/release/bin"],
+          "evidence": "检测到 `cjpm run` 或直接执行二进制产物的命令。"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "eval-2-http-stdx",
+      "prompt": "用仓颉写一个并发 HTTP 示例：起一个本地服务端，再起一个客户端请求它，最后打印响应内容。请提醒我哪些依赖不是 SDK 内置的，代码注释用中文。",
+      "expected_output": "应该生成带中文注释的仓颉网络示例，涉及 stdx.net 或 stdx.log 时明确提醒需要下载并在 cjpm.toml 中配置依赖，同时给出适合项目模式的结构和命令。",
+      "files": [],
+      "expectations": [
+        "输出使用项目模式而不是单个零散片段",
+        "输出明确提醒 stdx 依赖需要额外配置",
+        "代码注释使用中文",
+        "输出包含构建或运行命令"
+      ],
+      "checks": [
+        {
+          "text": "输出使用项目模式而不是单个零散片段",
+          "type": "contains_all",
+          "tokens": ["cjpm.toml", "main.cj"],
+          "any_of": ["目录结构", "项目结构"],
+          "evidence": "检测到项目结构与关键文件名。"
+        },
+        {
+          "text": "输出明确提醒 stdx 依赖需要额外配置",
+          "type": "contains_all",
+          "tokens": ["stdx"],
+          "any_of": ["不是", "非内置", "单独安装", "额外配置"],
+          "evidence": "检测到 `stdx` 以及额外安装/配置提醒。"
+        },
+        {
+          "text": "代码注释使用中文",
+          "type": "chinese_comment",
+          "evidence": "在代码块中检测中文 `//` 注释。"
+        },
+        {
+          "text": "输出包含构建或运行命令",
+          "type": "any_contains",
+          "tokens": ["cjpm build", "cjpm run"],
+          "evidence": "检测到 `cjpm build` 或 `cjpm run`。"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "eval-3-fix-main-signature",
+      "prompt": "我这段仓颉代码编译不过：main(): String { return \"oops\" }。请直接改对，并告诉我为什么错，顺便给一个最小可运行版本。",
+      "expected_output": "应该指出 main 返回类型不合法，并给出返回整数类型或 Unit 的最小修正版本，同时附带最小编译命令。",
+      "files": [],
+      "expectations": [
+        "输出指出 main 返回类型不合法",
+        "输出给出最小修正后的仓颉代码",
+        "输出包含 cjc 编译命令"
+      ],
+      "checks": [
+        {
+          "text": "输出指出 main 返回类型不合法",
+          "type": "contains_all",
+          "tokens": ["main", "String"],
+          "any_of": ["不能", "不合法", "错误"],
+          "evidence": "检测到对 `main(): String` 非法性的明确说明。"
+        },
+        {
+          "text": "输出给出最小修正后的仓颉代码",
+          "type": "regex",
+          "pattern": "```cangjie[\\s\\S]*main\\s*\\(\\s*\\)[\\s\\S]*```",
+          "evidence": "检测到最小修正版 `main` 代码块。"
+        },
+        {
+          "text": "输出包含 cjc 编译命令",
+          "type": "contains",
+          "token": "cjc ",
+          "evidence": "检测到 `cjc` 编译命令。"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "eval-4-macro-package",
+      "prompt": "帮我写一个仓颉宏示例，要求宏定义和宏调用不在同一包里。请给目录结构、宏定义文件、调用文件、编译命令，代码注释用中文，并说明为什么要分开编译。",
+      "expected_output": "应该给出宏定义与宏调用分包结构，使用 public macro，说明先 --compile-macro 再通过 --import-path 编译调用方，并给出中文注释代码。",
+      "files": [],
+      "expectations": [
+        "输出包含分包目录结构",
+        "输出包含 public macro 定义",
+        "输出包含 --compile-macro 和 --import-path 编译命令",
+        "输出说明宏定义和宏调用不能在同一包"
+      ],
+      "checks": [
+        {
+          "text": "输出包含分包目录结构",
+          "type": "contains_all",
+          "tokens": ["macros", "src", "```text"],
+          "evidence": "检测到宏定义目录和调用目录的结构展示。"
+        },
+        {
+          "text": "输出包含 public macro 定义",
+          "type": "contains_all",
+          "tokens": ["public macro", "macro"],
+          "evidence": "检测到 `public macro` 形式的宏定义。"
+        },
+        {
+          "text": "输出包含 --compile-macro 和 --import-path 编译命令",
+          "type": "contains_all",
+          "tokens": ["--compile-macro", "--import-path"],
+          "evidence": "检测到宏定义编译与宏调用编译的关键命令参数。"
+        },
+        {
+          "text": "输出说明宏定义和宏调用不能在同一包",
+          "type": "contains_all",
+          "tokens": ["同一包"],
+          "any_of": ["不能", "不允许", "约束"],
+          "evidence": "检测到对宏定义和宏调用分包约束的说明。"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "eval-5-ffi-unsafe",
+      "prompt": "给我一个仓颉调用 C 的 rand 函数的最小示例，解释为什么要用 unsafe，代码注释用中文，并给出最小编译运行方式。",
+      "expected_output": "应该给出 foreign 函数声明、unsafe 调用块、中文注释和 cjc 编译命令，并解释 foreign/unsafe 约束。",
+      "files": [],
+      "expectations": [
+        "输出包含 foreign 函数声明",
+        "输出包含 unsafe 调用",
+        "输出说明为什么需要 unsafe",
+        "输出包含 cjc 编译命令"
+      ],
+      "checks": [
+        {
+          "text": "输出包含 foreign 函数声明",
+          "type": "contains_all",
+          "tokens": ["foreign func", "rand"],
+          "evidence": "检测到 `foreign func rand()` 或等价外部函数声明。"
+        },
+        {
+          "text": "输出包含 unsafe 调用",
+          "type": "contains",
+          "token": "unsafe",
+          "evidence": "检测到 `unsafe` 调用上下文。"
+        },
+        {
+          "text": "输出说明为什么需要 unsafe",
+          "type": "contains_all",
+          "tokens": ["unsafe"],
+          "any_of": ["不安全", "外部函数", "C 侧", "约束"],
+          "evidence": "检测到对 FFI 调用需要 `unsafe` 的原因说明。"
+        },
+        {
+          "text": "输出包含 cjc 编译命令",
+          "type": "contains",
+          "token": "cjc ",
+          "evidence": "检测到 `cjc` 编译命令。"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "eval-6-workspace-design",
+      "prompt": "帮我设计一个仓颉多模块 workspace：app 模块依赖 core 模块，core 里放可复用 greet 函数，app 里放 main 入口。请给目录结构、根 cjpm.toml、两个子模块的 cjpm.toml 和关键源码文件，说明包设计原则，代码注释用中文。",
+      "expected_output": "应该给出 workspace 目录结构、根 [workspace] 配置、app/core 模块配置、path 依赖、package/import 示例，并解释 main 只放在可执行模块、可复用逻辑放在 core。",
+      "files": [],
+      "expectations": [
+        "输出包含 workspace 根配置",
+        "输出包含 app/core 两个模块结构",
+        "输出包含 path 依赖",
+        "输出说明入口 main 只放在可执行模块"
+      ],
+      "checks": [
+        {
+          "text": "输出包含 workspace 根配置",
+          "type": "contains_all",
+          "tokens": ["[workspace]", "members"],
+          "evidence": "检测到根 workspace 配置。"
+        },
+        {
+          "text": "输出包含 app/core 两个模块结构",
+          "type": "contains_all",
+          "tokens": ["app", "core", "cjpm.toml", "main.cj"],
+          "evidence": "检测到 app/core 模块及关键文件结构。"
+        },
+        {
+          "text": "输出包含 path 依赖",
+          "type": "contains_all",
+          "tokens": ["path", "../core"],
+          "evidence": "检测到本地 path 依赖配置。"
+        },
+        {
+          "text": "输出说明入口 main 只放在可执行模块",
+          "type": "contains_all",
+          "tokens": ["main"],
+          "any_of": ["可执行模块", "入口", "core"],
+          "evidence": "检测到对入口 main 与 core/app 职责分工的说明。"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "slug": "eval-7-large-repo-analysis",
+      "prompt": "请分析这个真实仓颉大工程 `/Users/louloulin/Documents/linchong/cjproject/cactor` 的模块和包设计。重点看根 cjpm.toml、src 目录层次和 package.package-configuration，说明它的层次划分、哪些模块是库、哪些是可执行模块、依赖方向，并给一个新增 `cactor.runtime.metrics` 模块的建议配置和源码骨架。输出要简洁但准确，代码注释用中文。",
+      "expected_output": "应该识别 cactor 的多层模块结构，提到 foundation/core/runtime/api/integration/examples/distribution/patterns 等真实层次，识别 package.package-configuration 和 output-type，并给出新增 runtime.metrics 模块的合理配置和源码骨架。",
+      "files": [],
+      "expectations": [
+        "输出说明 package.package-configuration 多模块结构",
+        "输出识别真实多层模块分层",
+        "输出区分库模块和可执行模块",
+        "输出给出 cactor.runtime.metrics 的配置建议"
+      ],
+      "checks": [
+        {
+          "text": "输出说明 package.package-configuration 多模块结构",
+          "type": "contains_all",
+          "tokens": ["package.package-configuration", "output-type"],
+          "evidence": "检测到对 package.package-configuration 和 output-type 的说明。"
+        },
+        {
+          "text": "输出识别真实多层模块分层",
+          "type": "contains_all",
+          "tokens": ["foundation", "core", "runtime"],
+          "any_of": ["distribution", "patterns", "api", "integration", "examples"],
+          "evidence": "检测到 foundation/core/runtime 以及其它真实顶层模块。"
+        },
+        {
+          "text": "输出区分库模块和可执行模块",
+          "type": "contains_all",
+          "tokens": ["static", "dynamic"],
+          "any_of": ["executable", "可执行", "可执行模块"],
+          "evidence": "检测到对静态库、动态库以及可执行模块的区分，允许中英混合表述。"
+        },
+        {
+          "text": "输出给出 cactor.runtime.metrics 的配置建议",
+          "type": "contains_all",
+          "tokens": ["cactor.runtime.metrics", "output-type"],
+          "evidence": "检测到新增 runtime.metrics 模块的配置建议。"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "slug": "eval-8-version-organization",
+      "prompt": "我的 cjpm.toml 里写了 `foo = { path = \"../foo\", version = \"1.0.0\" }`，现在报 `only one of 'git' or 'path' or 'version' fields can exist`。另外我想把模块改成带 organization 的 `acme::demo`。请解释这个问题为什么会发生，给出修正后的依赖配置和 package/import 写法，并提醒我 workspace 场景还要注意什么。",
+      "expected_output": "应该解释 path/git/version 依赖来源互斥，说明 version 字段与中心仓相关并受版本差异影响，给出修正后的 cjpm.toml 片段，展示 organization 下的 package/import 写法，并提醒 workspace 根配置中 package/workspace 不能共存。",
+      "files": [],
+      "expectations": [
+        "输出解释 path 和 version 不能同时存在",
+        "输出提到 version 字段和版本差异",
+        "输出给出 organization 下的 package/import 写法",
+        "输出提醒 workspace 根配置的关键约束"
+      ],
+      "checks": [
+        {
+          "text": "输出解释 path 和 version 不能同时存在",
+          "type": "contains_all",
+          "tokens": ["path", "version"],
+          "any_of": ["不能同时", "互斥", "only one of"],
+          "evidence": "检测到对 path/version 互斥关系的解释。"
+        },
+        {
+          "text": "输出提到 version 字段和版本差异",
+          "type": "contains_all",
+          "tokens": ["version"],
+          "any_of": ["beta.20", "beta20", "beta.23", "beta23", "中心仓", "release notes"],
+          "evidence": "检测到对 version 字段来源或版本差异的说明。"
+        },
+        {
+          "text": "输出给出 organization 下的 package/import 写法",
+          "type": "contains_all",
+          "tokens": ["package acme::demo", "import acme::demo"],
+          "evidence": "检测到 organization 形式的 package/import 示例。"
+        },
+        {
+          "text": "输出提醒 workspace 根配置的关键约束",
+          "type": "contains_all",
+          "tokens": ["workspace", "package"],
+          "any_of": ["不能同时", "不能共存", "同一个 cjpm.toml"],
+          "evidence": "检测到对 workspace / package 不能共存的提醒。"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "slug": "eval-9-large-repo-module-codegen",
+      "prompt": "基于真实仓颉大工程 `/Users/louloulin/Documents/linchong/cjproject/cactor`，请直接为我设计并输出一个新的 `cactor.runtime.metrics` 模块，至少给 `pkg.cj`、`metric_types.cj`、`metric_registry.cj` 和 `runtime_metrics.cj` 四个文件的完整代码，再给根 `cjpm.toml` 需要新增的配置片段。要求尽量沿用现有工程的层次和命名风格，代码注释用中文，但不要把回答写成很长的教程。",
+      "expected_output": "应该先基于 cactor 的 runtime 层与相邻模块约束，给出新增 package.package-configuration 片段，并完整输出至少四个 `cactor.runtime.metrics` 相关源码文件，且避免展开成冗长分析教程。",
+      "files": [],
+      "expectations": [
+        "输出包含 cactor.runtime.metrics 的配置片段",
+        "输出包含至少四个关键源码文件",
+        "输出沿用 cactor.runtime.metrics 包名",
+        "输出说明与现有 runtime 或 monitoring 层的边界"
+      ],
+      "checks": [
+        {
+          "text": "输出包含 cactor.runtime.metrics 的配置片段",
+          "type": "contains_all",
+          "tokens": ["cactor.runtime.metrics", "package.package-configuration", "output-type"],
+          "evidence": "检测到新增 runtime.metrics 模块的配置片段。"
+        },
+        {
+          "text": "输出包含至少四个关键源码文件",
+          "type": "contains_all",
+          "tokens": ["pkg.cj", "metric_types.cj", "metric_registry.cj", "runtime_metrics.cj"],
+          "evidence": "检测到四个关键文件名。"
+        },
+        {
+          "text": "输出沿用 cactor.runtime.metrics 包名",
+          "type": "contains_all",
+          "tokens": ["package cactor.runtime.metrics"],
+          "evidence": "检测到生成代码使用 cactor.runtime.metrics 包名。"
+        },
+        {
+          "text": "输出说明与现有 runtime 或 monitoring 层的边界",
+          "type": "contains_all",
+          "tokens": ["runtime", "monitoring"],
+          "any_of": ["边界", "职责", "补充", "区别"],
+          "evidence": "检测到对 runtime.metrics 与现有模块边界的说明。"
+        }
+      ]
+    }
+  ]
+}
