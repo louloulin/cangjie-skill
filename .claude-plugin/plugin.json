@@ -1,0 +1,26 @@
+{
+  "name": "cangjie-skills",
+  "version": "0.1.0",
+  "description": "Claude Code plugin for Cangjie language workflows, including the cangjie skill and local helper commands.",
+  "author": {
+    "name": "louloulin"
+  },
+  "homepage": "https://github.com/louloulin/cangjie-skills",
+  "repository": "https://github.com/louloulin/cangjie-skills",
+  "license": "MIT",
+  "keywords": [
+    "cangjie",
+    "claude-code",
+    "skills",
+    "cjpm",
+    "cjc",
+    "workspace",
+    "codegen"
+  ],
+  "skills": [
+    "./skills/cangjie"
+  ],
+  "commands": [
+    "./.claude/commands/"
+  ]
+}
