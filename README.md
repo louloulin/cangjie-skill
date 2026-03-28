@@ -1,5 +1,8 @@
 # Cangjie Skill
 
+[![Install with skills.sh](https://img.shields.io/badge/Install%20with-skills.sh-blue)](https://skills.sh/)
+[![Supported Agents](https://img.shields.io/badge/Supports-20%2B%20Agents-green)](https://skills.sh/)
+
 面向 AI 编码代理的仓颉语言 skill 仓库，目标是让模型在生成、修复和分析仓颉代码时，尽量基于本地官方文档与模式样例作答，减少臆造 API、错误工程结构和无效长篇输出。
 
 这个仓库当前包含三部分核心内容：
@@ -9,7 +12,9 @@
 - `references/`
   本地参考语料，包含仓颉开发指南、工具手册、中英文摘要、模式索引和常见任务模板。
 - `evals/` 与 `scripts/`
-  用于评估 skill 效果、对比“使用 skill / 不使用 skill”表现、聚合结果并生成 benchmark 报告的脚本工具链。
+  用于评估 skill 效果、对比”使用 skill / 不使用 skill”表现、聚合结果并生成 benchmark 报告的脚本工具链。
+
+**[📖 快速开始 - 安装说明](#安装)** | **[🚀 适用场景](#适用场景)** | **[📊 评测集说明](#评测集说明)**
 
 ## 适用场景
 
@@ -173,6 +178,128 @@
 - `tool_evidence` 提取逻辑
 - skill 上下文识别
 - 某些 eval check 的兼容性判断
+
+## 安装
+
+### 通过 skills.sh 安装（推荐）
+
+[skills.sh](https://skills.sh/) 是一个开放的 Agent Skills 生态系统，提供一键安装和管理 skills 的能力。
+
+使用 `npx skills` 命令安装：
+
+```bash
+# 从 skills.sh Registry 安装（如果已发布）
+npx skills add your-org/cangjie-skill
+
+# 或者安装特定版本
+npx skills add your-org/cangjie-skill@latest
+```
+
+安装完成后，skill 会自动对 Claude Code 和其他支持的 AI agents 生效。
+
+**支持的 Agents：**
+- Claude Code
+- Cursor
+- Windsurf
+- Cline
+- GitHub Copilot
+- Goose
+- 等 [20+ agents](https://skills.sh/)
+
+### 通过 Claude Code CLI 安装
+
+使用 Claude Code 内置的 skills 管理：
+
+```bash
+# 从本地路径安装
+claude skills install /path/to/cangjie-skill
+
+# 从 Git URL 安装
+claude skills install https://github.com/your-org/cangjie-skill.git
+```
+
+### 手动安装
+
+将此仓库克隆到本地 skills 目录：
+
+```bash
+# 克隆仓库
+mkdir -p ~/.claude/skills
+cd ~/.claude/skills
+git clone https://github.com/your-org/cangjie-skill.git cangjie
+
+# 或者复制现有仓库
+cp -r /path/to/cangjie-skill ~/.claude/skills/cangjie
+```
+
+### 发布到 skills.sh
+
+如果你是仓库维护者，可以通过以下步骤将 skill 发布到 skills.sh：
+
+1. 确保仓库包含 `SKILL.md` 文件
+2. 将仓库推送到 GitHub
+3. 访问 [skills.sh](https://skills.sh/) 提交你的 skill
+4. 用户即可通过 `npx skills add your-org/cangjie-skill` 安装
+
+详细发布指南请参考 [skills.sh 文档](https://skills.sh/docs)。
+
+### 验证安装
+
+安装完成后，可以通过以下方式验证：
+
+**通过 skills CLI：**
+```bash
+# 列出所有已安装的 skills
+npx skills list
+
+# 查看 cangjie skill 详情
+npx skills show your-org/cangjie-skill
+```
+
+**通过 Claude Code：**
+```bash
+# 列出所有已安装的 skills
+claude skills list
+
+# 查看 cangjie skill 详情
+claude skills show cangjie
+```
+
+### 使用 Skill
+
+安装成功后，在 Claude Code 或其他支持的 AI agent 中，可以通过以下方式触发 cangjie skill：
+
+- 提到"仓颉"、"Cangjie"、".cj"、"cjpm"、"cjc" 等关键词
+- 要求生成、修复或分析仓颉代码
+- 询问仓颉工程结构、workspace、模块设计等问题
+
+示例：
+```
+/cangjie 帮我创建一个最小仓颉项目
+/cangjie 修复这个 main 函数的入口签名
+分析这个仓颉大仓库的模块层次
+```
+
+### 更新 Skill
+
+```bash
+# 通过 skills.sh 更新
+npx skills update your-org/cangjie-skill
+
+# 手动更新
+cd ~/.claude/skills/cangjie
+git pull
+```
+
+### 卸载 Skill
+
+```bash
+# 通过 skills CLI 卸载
+npx skills remove your-org/cangjie-skill
+
+# 手动卸载
+rm -rf ~/.claude/skills/cangjie
+```
 
 ## 本地使用
 
