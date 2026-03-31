@@ -189,10 +189,10 @@
 
 ```bash
 # 从 skills.sh Registry 安装（如果已发布）
-npx skills add your-org/cangjie-skill
+npx skills add  https://github.com/louloulin/cangjie-skill
 
 # 或者安装特定版本
-npx skills add your-org/cangjie-skill@latest
+npx skills add https://github.com/louloulin/cangjie-skill@latest
 ```
 
 安装完成后，skill 会自动对 Claude Code 和其他支持的 AI agents 生效。
@@ -215,7 +215,7 @@ npx skills add your-org/cangjie-skill@latest
 claude skills install /path/to/cangjie-skill
 
 # 从 Git URL 安装
-claude skills install https://github.com/your-org/cangjie-skill.git
+claude skills install https://github.com/louloulin/cangjie-skill.git
 ```
 
 ### 手动安装
@@ -226,7 +226,7 @@ claude skills install https://github.com/your-org/cangjie-skill.git
 # 克隆仓库
 mkdir -p ~/.claude/skills
 cd ~/.claude/skills
-git clone https://github.com/your-org/cangjie-skill.git cangjie
+git clone https://github.com/louloulin/cangjie-skill.git cangjie
 
 # 或者复制现有仓库
 cp -r /path/to/cangjie-skill ~/.claude/skills/cangjie
@@ -239,7 +239,7 @@ cp -r /path/to/cangjie-skill ~/.claude/skills/cangjie
 1. 确保仓库包含 `SKILL.md` 文件
 2. 将仓库推送到 GitHub
 3. 访问 [skills.sh](https://skills.sh/) 提交你的 skill
-4. 用户即可通过 `npx skills add your-org/cangjie-skill` 安装
+4. 用户即可通过 `npx skills add louloulin/cangjie-skill` 安装
 
 详细发布指南请参考 [skills.sh 文档](https://skills.sh/docs)。
 
@@ -253,7 +253,7 @@ cp -r /path/to/cangjie-skill ~/.claude/skills/cangjie
 npx skills list
 
 # 查看 cangjie skill 详情
-npx skills show your-org/cangjie-skill
+npx skills show louloulin/cangjie-skill
 ```
 
 **通过 Claude Code：**
@@ -284,7 +284,7 @@ claude skills show cangjie
 
 ```bash
 # 通过 skills.sh 更新
-npx skills update your-org/cangjie-skill
+npx skills update louloulin/cangjie-skill
 
 # 手动更新
 cd ~/.claude/skills/cangjie
@@ -295,7 +295,7 @@ git pull
 
 ```bash
 # 通过 skills CLI 卸载
-npx skills remove your-org/cangjie-skill
+npx skills remove louloulin/cangjie-skill
 
 # 手动卸载
 rm -rf ~/.claude/skills/cangjie
